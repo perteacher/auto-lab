@@ -71,7 +71,10 @@ details.adv summary{cursor:pointer;color:var(--muted);padding:8px 0;font-weight:
   button.b{padding:10px 14px;font-size:.95rem}
   .row4{grid-template-columns:1fr 1fr}
 }
-@media (pointer:coarse){input[type=checkbox]{width:20px;height:20px}}
+@media (pointer:coarse){input[type=checkbox]{width:20px;height:20px}
+  td input{padding:12px 8px}td.del button{min-width:44px;min-height:44px}
+  button.b,select{min-height:44px}details summary{padding:12px 0!important}}
+#clear{margin-left:auto;color:#b91c1c}
 .printOnly{display:none}
 @media print{
   @page{size:A4;margin:12mm}
@@ -268,7 +271,7 @@ function addRow(...v){
   const tr=document.createElement('tr');
   tr.innerHTML=`<td class="n"></td><td><input inputmode="decimal" aria-label="x 값"></td>`+[0,1,2].map(k=>`<td class="c${k}"><input inputmode="decimal" aria-label="계열 ${k+1} y 값"></td>`).join('')+`<td class="cavg" aria-label="평균"></td><td class="del"><button title="행 삭제" aria-label="행 삭제">✕</button></td>`;
   rowIns(tr).forEach((inp,i)=>inp.value=v[i]??'');
-  tr.querySelector('button').onclick=()=>{tr.remove();renumber();draw()};
+  tr.querySelector('button').onclick=()=>{const v=[...tr.querySelectorAll('input')].filter(i=>i.offsetParent).map(i=>i.value.trim()).filter(Boolean);if(v.length&&!confirm(`${tr.querySelector('.n').textContent}번 줄(${v.join(', ')})을 지울까요?`))return;tr.remove();renumber();draw()};
   tbody.appendChild(tr);renumber();
 }
 function renumber(){[...tbody.rows].forEach((r,i)=>r.cells[0].textContent=i+1)}
