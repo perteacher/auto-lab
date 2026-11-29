@@ -146,12 +146,12 @@ details.adv summary{cursor:pointer;color:var(--muted);padding:8px 0;font-weight:
       </optgroup>
     </select>
     <label for="title">그래프 제목</label>
-    <input id="title" value="">
+    <input id="title" value="" placeholder="예: 추의 무게와 용수철이 늘어난 길이">
     <div class="row2">
-      <div><label for="xname">가로축: 내가 바꾼 것</label><input id="xname"></div>
-      <div><label for="xunit">단위</label><input id="xunit"></div>
-      <div><label for="yname">세로축: 그래서 변한 것</label><input id="yname"></div>
-      <div><label for="yunit">단위</label><input id="yunit"></div>
+      <div><label for="xname">가로축: 내가 바꾼 것</label><input id="xname" placeholder="예: 추의 무게"></div>
+      <div><label for="xunit">단위</label><input id="xunit" placeholder="예: N"></div>
+      <div><label for="yname">세로축: 그래서 변한 것</label><input id="yname" placeholder="예: 늘어난 길이"></div>
+      <div><label for="yunit">단위</label><input id="yunit" placeholder="예: cm"></div>
     </div>
     <h2 style="margin-top:14px">2. 측정값</h2>
     <table id="dt" class="ns1">
@@ -456,8 +456,9 @@ function drawOn(){
   const raw=getSeries(),useMean=NS>1&&$('optMean').checked,M=useMean?meanSeries(raw):null;
   const S=useMean?[M]:raw,pts=S.flatMap(s=>s.pts),allPts=raw.flatMap(s=>s.pts),multi=S.length>1;
   const xn=$('xname').value||'x',yn=$('yname').value||'y';
-  $('thx').textContent=axisLabel(xn,$('xunit').value);
-  for(let k=0;k<3;k++)$('thy'+k).textContent=NS>1?sName(k):axisLabel(yn,$('yunit').value);
+  // 이름을 아직 안 쓴 빈 표에서는 x·y 대신 학생 말로
+  $('thx').textContent=axisLabel($('xname').value||'가로축 값',$('xunit').value);
+  for(let k=0;k<3;k++)$('thy'+k).textContent=NS>1?sName(k):axisLabel($('yname').value||'세로축 값',$('yunit').value);
   c.fillStyle='#fff';c.fillRect(0,0,W,H);
   const sm=W<1000,L=sm?92:110,R=sm?24:40,T=sm?62:70,B=sm?92:100,pw=W-L-R,ph=H-T-B;
   c.fillStyle='#1d2330';c.textAlign='center';
