@@ -128,8 +128,8 @@ details.adv summary{cursor:pointer;color:var(--muted);padding:8px 0;font-weight:
       </optgroup>
       <optgroup label="전기">
         <option value="ohm">전압과 전류 (옴의 법칙)</option>
-        <option value="ohm2">굵기가 다른 니크롬선 비교 (계열 2개)</option>
-        <option value="hooke3">용수철 3회 반복 측정 (평균 + 오차 막대)</option>
+        <option value="ohm2">굵기가 다른 니크롬선 비교 (두 선 비교)</option>
+        <option value="hooke3">용수철 3회 반복 측정 (3번 재서 평균 내기)</option>
       </optgroup>
       <optgroup label="물질·열·기체">
         <option value="heat">물을 가열할 때 시간과 온도</option>
@@ -505,6 +505,7 @@ function drawOn(){
   // 여러 계열이면 같은 종류의 추세선으로 맞춰야 비교가 쉬움: 자동 추천은 계열 1 기준
   const r0=ft==='none'?null:ft==='auto'?autoFit(S[0].pts):doFit(ft,S[0].pts);
   S.forEach((sr,i)=>sr.reg=i===0?r0:(r0?doFit(r0.type,sr.pts):(ft==='auto'?autoFit(sr.pts):null)));
+  S.forEach(sr=>{if(sr.pts.length<3)sr.reg=null});// 점 1~2개로는 추세선이 늘 '잘 맞아' 보이므로 3개부터
   const reg=S[0].reg;
   for(const sr of S){if(!sr.reg)continue;
     c.strokeStyle=multi?sr.col:'#e11d48';c.lineWidth=3;c.setLineDash(multi?[10,6]:[12,8]);c.beginPath();let pen=false;
@@ -540,9 +541,10 @@ function drawOn(){
     if(reg.xy!==undefined)d+=`<br>x × y ≈ <b>${sig(reg.xy)}</b> (일정)`;
     d+=` &nbsp; 결정계수 R²: <b>${reg.r2.toFixed(3)}</b>`;
     d+=`<br><span class="hint">R²가 1에 가까울수록 점들이 추세선에 가깝게 모여 있다는 뜻이에요.</span>`;
-  }else if(ft!=='none'){
+  }else if(ft!=='none'&&pts.length>=3){
     h+=`<br><span class="hint">이 추세선을 계산할 수 없어요. (점 개수가 부족하거나, 반비례인데 x=0이 있어요)</span>`;
   }
+  if(pts.length<3)h+=`<br><span class="hint">👉 값을 <b>3개 이상</b> 넣으면 결과 문장이 나와요. (${3-pts.length}개 더)</span>`;
   if(d){const was=$('statsMore')&&$('statsMore').open;h+=`<details class="axis" id="statsMore"${was?' open':''}><summary>자세한 수치 보기 (식·기울기·R²)</summary>${d}</details>`}
   $('stats').innerHTML=h;
   let wide=null;if(M){wide=M.err.reduce((a,e)=>!a||e.hi-e.lo>a.hi-a.lo?e:a,null);
