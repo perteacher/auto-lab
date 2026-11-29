@@ -118,7 +118,7 @@ details.adv summary{cursor:pointer;color:var(--muted);padding:8px 0;font-weight:
     <h2>1. 실험 정보</h2>
     <label for="example">실험 고르기 (고르면 예시 값이 채워져요)</label>
     <select id="example">
-      <option value="">— 내 실험 직접 입력 —</option>
+      <option value="">✏️ 내 실험 직접 입력 (빈 표)</option>
       <optgroup label="힘과 운동·에너지">
         <option value="hooke">용수철에 매단 추의 무게와 늘어난 길이</option>
         <option value="mass">질량과 무게 (지구에서)</option>
@@ -308,13 +308,20 @@ function meanSeries(raw){
   return{k:0,name:'평균',col:'#1d2330',shape:'circle',mean:true,pts:xs.map(x=>[x,avg(m.get(x))]),
     err:xs.map(x=>{const v=m.get(x);return{x,lo:Math.min(...v),hi:Math.max(...v),n:v.length}})};
 }
+// '직접 입력'을 고르면 빈 표로 시작 (예시가 다시 같은 값이면 확인 없이)
+function loadBlank(){
+  ['xmin','xmax','ymin','ymax','predX','title','xname','xunit','yname','yunit','sn0','sn1','sn2'].forEach(i=>$(i).value='');
+  setNS(1);$('gType').value='dot';$('fitType').value='auto';$('optOrigin').checked=true;$('optMean').checked=false;
+  tbody.innerHTML='';for(let i=0;i<5;i++)addRow();draw();exSnap=JSON.stringify(getState());
+}
+let exSnap=null,exPrev='';
 function loadExample(k){
   const e=EX[k];if(!e)return;
   ['xmin','xmax','ymin','ymax','predX'].forEach(i=>$(i).value='');
   ['title','xname','xunit','yname','yunit'].forEach(f=>$(f).value=e[f]);
   [0,1,2].forEach(k=>$('sn'+k).value=(e.sn&&e.sn[k])||'');setNS(e.ns||1);
   $('gType').value=e.g||'dot';$('fitType').value=e.fit||'auto';$('optOrigin').checked=e.origin!==0;$('optMean').checked=!!e.mean;
-  tbody.innerHTML='';e.data.forEach(d=>addRow(...d));draw();
+  tbody.innerHTML='';e.data.forEach(d=>addRow(...d));draw();exSnap=JSON.stringify(getState());
 }
 const FITS={
   linear:{name:'직선',fit(p){
@@ -457,7 +464,7 @@ function drawOn(){
   const tt=$('title').value||'';let tf=30;c.font=`bold ${tf}px system-ui,sans-serif`;
   while(tf>16&&c.measureText(tt).width>W-20){tf-=2;c.font=`bold ${tf}px system-ui,sans-serif`}
   c.fillText(tt,W/2,42);
-  if(pts.length===0){c.font='24px system-ui,sans-serif';c.fillStyle='#667085';c.fillText('측정값을 입력하세요',W/2,H/2);$('stats').innerHTML='';cv.setAttribute('aria-label','그래프: 아직 측정값이 없어요');return}
+  if(pts.length===0){c.font='24px system-ui,sans-serif';c.fillStyle='#667085';c.fillText('측정값을 입력하세요',W/2,H/2);$('stats').innerHTML='';$('concl').value='';$('conclBox').hidden=true;cv.setAttribute('aria-label','그래프: 아직 측정값이 없어요');return}
   const inc=$('optOrigin').checked,gt=$('gType').value;
   // 막대: 이웃한 x 사이 가장 좁은 간격을 막대 칸 너비로, 양 끝 막대가 잘리지 않게 x 범위를 반 칸씩 늘림
   const ux=[...new Set(allPts.map(p=>p[0]))].sort((a,b)=>a-b);
@@ -695,7 +702,11 @@ $('delS').onclick=()=>{const k=NS-1,has=[...tbody.rows].some(r=>rowIns(r)[k+1].v
   if(has&&!confirm(`'${sName(k)}' 열의 값을 지울까요?`))return;
   for(const r of tbody.rows)rowIns(r)[k+1].value='';$('sn'+k).value='';setNS(NS-1);draw()};
 $('axisReset').onclick=()=>{['xmin','xmax','ymin','ymax'].forEach(i=>$(i).value='');draw()};
-$('example').onchange=e=>loadExample(e.target.value);
+$('example').onfocus=e=>exPrev=e.target.value;
+$('example').onchange=e=>{const k=e.target.value,st=getState();
+  // 학생이 직접 넣은 값이 있으면 지우기 전에 한 번 묻기
+  if(st.d.length&&JSON.stringify(st)!==exSnap&&!confirm(k?'지금 표에 넣은 값이 예시 값으로 바뀌어요. 계속할까요?':'지금 표에 넣은 값을 지우고 빈 표로 시작할까요?')){e.target.value=exPrev;return}
+  exPrev=k;if(k)loadExample(k);else{loadBlank();$('title').focus()}};
 $('addRow').onclick=()=>{addRow();tbody.lastChild.querySelector('input').focus()};
 $('clear').onclick=()=>{if(confirm('표를 모두 지울까요?')){tbody.innerHTML='';for(let i=0;i<5;i++)addRow();setNS(1);[0,1,2].forEach(k=>$('sn'+k).value='');draw()}};
 $('png').onclick=()=>{
@@ -748,6 +759,7 @@ function advAuto(){if(['predX','xmin','xmax','ymin','ymax'].some(id=>$(id).value
 window.addEventListener('hashchange',()=>{if(restore()){advAuto();draw()}});
 let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(draw,150)});
 if(restore()){advAuto();draw()}else{loadExample('hooke');$('example').value='hooke'}
+exPrev=$('example').value;
 ready=true;
 </script>
 </body>
